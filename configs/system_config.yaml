@@ -1,0 +1,137 @@
+# =============================================================================
+# AION-CORE v1.0.0-Beta: Global System Configuration
+# Security Standard: Zero-Trust IPC, OWASP AI/ML Top 10
+# Target: AMD Ryzen 5 PRO 4650U (6C/12T) | Fedora Linux | 16GB RAM
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Environment-Aware Pathing
+# All paths resolve relative to AION_WORKSPACE environment variable.
+# Defaults to the current working directory if unset.
+# ---------------------------------------------------------------------------
+paths:
+  workspace: "${AION_WORKSPACE:-.}"
+  duckdb_path: "${AION_WORKSPACE:-.}/aion_core/storage/lake/aion.duckdb"
+  schema_path: "${AION_WORKSPACE:-.}/aion_core/storage/schema.sql"
+  socket_dir: "${XDG_RUNTIME_DIR}/aion"
+  socket_path: "${XDG_RUNTIME_DIR}/aion/nexus.sock"
+  telemetry_watch_dir: "${AION_WORKSPACE:-.}/data/raw"
+  log_dir: "${AION_WORKSPACE:-.}/logs"
+
+# ---------------------------------------------------------------------------
+# Security Policies
+# ---------------------------------------------------------------------------
+security:
+  # Unix Domain Socket permissions (octal)
+  # 0o600 = owner read/write only — prevents unauthorized local access
+  socket_permissions: 0o600
+
+  # Socket directory permissions
+  # 0o700 = owner only — created with umask(0o077) before bind()
+  socket_dir_permissions: 0o700
+
+  # Maximum IPC message size in bytes (prevents memory exhaustion attacks)
+  max_message_size_bytes: 65536
+
+  # Maximum concurrent IPC connections (prevents fd exhaustion)
+  max_concurrent_connections: 256
+
+  # Nonce handshake for IPC authentication
+  handshake:
+    enabled: true
+    nonce_size_bytes: 32
+    # SECURITY: In production, set AION_IPC_SECRET environment variable.
+    # Never commit secrets to version control.
+    shared_secret_env: "AION_IPC_SECRET"
+    handshake_timeout_ms: 1000
+
+  # Input sanitization — SQL injection pattern blacklist
+  sanitization:
+    reject_patterns:
+      - "; DROP"
+      - "; DELETE"
+      - "; UPDATE"
+      - "; INSERT"
+      - "UNION SELECT"
+      - "UNION ALL SELECT"
+      - "--"
+      - "/*"
+      - "xp_cmdshell"
+      - "EXEC("
+    max_json_depth: 10
+    max_field_length: 4096
+
+# ---------------------------------------------------------------------------
+# DuckDB Resource Limits
+# Prevents buffer overcommit on 16GB workstation.
+# ---------------------------------------------------------------------------
+duckdb:
+  memory_limit: "4GB"
+  threads: 6
+  temp_directory: "aion_core/storage/lake/tmp"
+  # Write-ahead log mode for crash recovery
+  wal_autocheckpoint: "512MB"
+
+# ---------------------------------------------------------------------------
+# Telemetry Pipeline
+# ---------------------------------------------------------------------------
+pipeline:
+  # Bounded channel capacity for tokio::mpsc (Rust producer → DuckDB writer)
+  channel_capacity: 8192
+
+  # Batch size for DuckDB bulk inserts (records per transaction)
+  flush_batch_size: 1000
+
+  # Maximum time between flushes (milliseconds)
+  flush_interval_ms: 5000
+
+  # Graceful shutdown drain timeout (seconds)
+  shutdown_drain_timeout_sec: 10
+
+# ---------------------------------------------------------------------------
+# File Watcher (notify crate)
+# ---------------------------------------------------------------------------
+watcher:
+  enabled: true
+  poll_interval_ms: 1000
+  # File extensions to watch for new telemetry data
+  watch_extensions:
+    - ".json"
+    - ".csv"
+    - ".parquet"
+
+# ---------------------------------------------------------------------------
+# SecurityPerceptor Thresholds
+# Numerical metrics → Symbolic Atoms translation boundaries
+# ---------------------------------------------------------------------------
+perceptor:
+  thresholds:
+    cpu_high: 90.0          # percent → high_cpu_load atom
+    cpu_critical: 98.0      # percent → critical_cpu_load atom
+    memory_high: 85.0       # percent → high_memory_usage atom
+    memory_critical: 95.0   # percent → critical_memory_usage atom
+    latency_high_ms: 100.0  # ms → high_latency atom
+    latency_critical_ms: 500.0  # ms → critical_latency atom
+    error_rate_high: 0.05   # ratio → high_error_rate atom
+    error_rate_critical: 0.15   # ratio → critical_error_rate atom
+
+# ---------------------------------------------------------------------------
+# Logging Configuration
+# ---------------------------------------------------------------------------
+logging:
+  level: "DEBUG"
+  rotation: "10 MB"
+  retention: "7 days"
+  json_output: false
+
+# ---------------------------------------------------------------------------
+# AMD Ryzen 5 PRO 4650U Optimization
+# ---------------------------------------------------------------------------
+hardware:
+  physical_cores: 6
+  logical_threads: 12
+  # Pin compute-bound work to physical core count to avoid SMT contention
+  omp_num_threads: 6
+  mkl_num_threads: 6
+  torch_num_threads: 6
+  torch_interop_threads: 2

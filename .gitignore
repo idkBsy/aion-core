@@ -1,0 +1,59 @@
+# ===== AION-CORE v1.0.0-Beta .gitignore =====
+# Principle: Nothing generated at runtime belongs in version control.
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.so
+*.eggs/
+aion_env/
+.venv/
+
+# --- Rust ---
+aion_core/nexus/target/
+
+# --- Data Lake & Persistence ---
+data/raw/*
+data/processed/*
+data/cache/*
+aion_core/storage/lake/*.duckdb
+aion_core/storage/lake/*.duckdb.wal
+aion_core/storage/lake/*.duckdb.tmp
+aion_core/storage/lake/tmp/
+aion_core/storage/checkpoints/*
+
+# --- Model Artifacts ---
+aion_core/perception/checkpoints/*.pt
+aion_core/perception/checkpoints/*.sha256
+
+# --- Logs ---
+logs/*
+
+# --- IPC Runtime ---
+*.sock
+*.mmap
+/tmp/aion_*.sock
+
+# --- IDE & OS ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# --- Docker ---
+docker-compose.override.yml
+
+# --- Coverage ---
+htmlcov/
+.coverage
+coverage.xml
+
+# --- Preserve directory structure ---
+!.gitkeep
+
+# Downloaded archives
+*.zip

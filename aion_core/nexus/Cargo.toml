@@ -1,0 +1,56 @@
+[package]
+name = "nexus-bridge"
+version = "1.0.0-beta"
+edition = "2024"
+authors = ["AION Engineering"]
+description = "Hardened data orchestrator for AION-CORE telemetry pipeline"
+
+[dependencies]
+# Async runtime — multi-threaded, tuned for Ryzen 5 PRO 4650U (6C/12T)
+tokio = { version = "1", features = ["full"] }
+
+# DuckDB — bundled build for hermetic deployments on Fedora
+duckdb = { version = "1.2", features = ["bundled"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Lock-free concurrent hashmap — optimal for SMT workloads
+dashmap = "6"
+
+# Error handling
+anyhow = "1"
+thiserror = "2"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# IPC: Unix Domain Sockets
+bytes = "1"
+tokio-util = { version = "0.7", features = ["codec"] }
+
+# Memory-mapped files for shared-memory IPC
+memmap2 = "0.9"
+
+# Filesystem watcher — inotify-backed on Fedora
+notify = "7"
+
+# UUID generation for event IDs
+uuid = { version = "1", features = ["v4"] }
+
+# Timestamps
+chrono = { version = "0.4", features = ["serde"] }
+
+# Unix permissions control (umask)
+libc = "0.2"
+
+# Random nonce generation for IPC handshake
+rand = "0.9"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true

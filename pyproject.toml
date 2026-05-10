@@ -1,0 +1,68 @@
+# AION-CORE v1.0.0-Beta
+# PEP 621 project metadata with strict dependency pinning.
+# Designed for reproducible builds on Fedora Linux / AMD Zen 2.
+
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aion-core"
+version = "1.0.0b1"
+description = "Industrial-grade neuro-symbolic inference framework for edge-class AMD hardware."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.12"
+authors = [
+    {name = "AION Engineering"}
+]
+keywords = ["neuro-symbolic", "anomaly-detection", "explainable-ai", "edge-inference"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Rust",
+    "Operating System :: POSIX :: Linux",
+    "License :: OSI Approved :: MIT License",
+]
+
+dependencies = [
+    "torch>=2.5.0",
+    "polars>=1.20.0",
+    "duckdb>=1.2.0",
+    "loguru>=0.7.0",
+    "psutil>=6.0.0",
+    "textual>=8.0.0",
+]
+
+[project.optional-dependencies]
+reasoning = ["pyreason>=2.1.0"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13",
+]
+
+[project.urls]
+Repository = "https://github.com/idkBsy/aion-core"
+Documentation = "https://github.com/idkBsy/aion-core/blob/main/docs/TECHNICAL_SPECS.md"
+Issues = "https://github.com/idkBsy/aion-core/issues"
+
+[project.scripts]
+aion-tui = "aion_core.ui.tactical_monitor:main"
+
+[tool.setuptools.packages.find]
+include = ["aion_core*"]
+exclude = ["tests*", "scripts*", "aion_env*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
